@@ -1,63 +1,34 @@
-import { Router } from "express";
-import dotenv from "dotenv";
-import fs from "fs";
+import express from "express";
 
-import { formatDate } from "../helpers/dateFunction.js";
-import { sendJsonSuccess, serverJsonError, successMessage } from "../helpers/response.helper.js";
-import { getDbHealth } from "../controllers/dbHealth.controllers.js";
+import { checkHealth } from "../controllers/health.controller.js";
 
-dotenv.config();
+const router = express();
 
-const healthRouter = Router();
+/**
+ * @openapi
+ * /health:
+ *   get:
+ *     summary: Health check
+ *     description: Returns API health status
+ *     tags:
+ *       - Health
+ *     responses:
+ *       200:
+ *         description: API is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: UP
+ *                 uptime:
+ *                   type: number
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ */
+router.get('/health', checkHealth);
 
-// Api health check
-healthRouter.get("/server/health", (req, res) => {
-  try {
-    successMessage(res, "Api server is very healthy");
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Environment variables check
-healthRouter.get("/server/environment", (req, res) => {
-  // const requiredEnvVars = Object.keys(process.env);
-  const requiredEnvVars = fs
-    .readFileSync(".env", "utf8")
-    .split("\n")
-    .map((line) => line.split("=")[0].trim())
-    .filter((key) => key && !key.startsWith("#"));
-
-  const missingVars = requiredEnvVars.filter((key) => !process.env[key]);
-
-  if (missingVars.length > 0) {
-    serverJsonError(res, {
-      isError: true,
-      error: "",
-      message: `Missing an important environment variable (s): ${missingVars.join(
-        ", "
-      )}`,
-    });
-  } else {
-    sendJsonSuccess(res, {
-      isError: false,
-      error: "",
-      message: "All required environment variables are set",
-    });
-  }
-});
-
-// Check server uptime
-const startTime = Date.now();
-
-healthRouter.get("/server/uptime", (req, res) => {
-  const uptime = Date.now() - startTime;
-  sendJsonSuccess(res, {
-    startTime: formatDate(startTime),
-    uptime: `${Math.floor(uptime / 1000)} seconds`,
-  });
-});
-
-healthRouter.get("/database/health", getDbHealth);
-
-export default healthRouter;
+export default router;

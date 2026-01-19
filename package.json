@@ -1,10 +1,10 @@
 {
-  "name": "nodeapi",
+  "name": "node-api-template",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/server.js",
   "type": "module",
   "scripts": {
-    "start": "nodemon index.js"
+    "start": "nodemon src/server.js"
   },
   "author": "Lewis Kemboi",
   "license": "ISC",
@@ -17,11 +17,12 @@
     "express": "^4.21.2",
     "joi": "^17.13.3",
     "jsonwebtoken": "^9.0.2",
-    "mssql": "^11.0.1",
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.9",
     "pino": "^9.6.0",
     "pino-pretty": "^13.0.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
     "uuid": "^11.0.3"
   }
 }
